@@ -18,5 +18,10 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    settings: {
+      "import/resolver": {
+        typescript: {},
+      },
+    },
   },
 ])

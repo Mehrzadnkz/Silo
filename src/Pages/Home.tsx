@@ -10,17 +10,26 @@ export default function Home() {
 
   return (
     <>
-      <div className="p-8">
+      <div className="p-8 flex justify-center flex-col gap-5 items-center h-screen w-screen">
         <h1 className="text-2xl font-bold">{t("home.title")}</h1>
-        <Link to="/about" className="text-blue-500 underline">
-          {t("about")}
-        </Link>
-        <button
-          onClick={toggleLang}
-          className="ml-4 rounded bg-gray-200 px-3 py-1"
-        >
-          {i18n.language === "en" ? "🇮🇷 فارسی" : "🇬🇧 English"}
-        </button>
+        <p className="text-lg">{t("home.subtitle")}</p>
+        <div className="flex justify-around items-center w-screen">
+          <Link to="/about" className="text-blue-500 underline">
+            {t("home.about")}
+          </Link>
+          <Link to="/login" className="text-blue-500 underline">
+            {t("home.login")}
+          </Link>
+          <Link to="/register" className="text-blue-500 underline">
+            {t("home.register")}
+          </Link>
+          <button
+            onClick={toggleLang}
+            className="ml-4 rounded bg-gray-200 px-3 py-1"
+          >
+            {i18n.language === "en" ? "🇮🇷 فارسی" : "🇬🇧 English"}
+          </button>
+        </div>
       </div>
     </>
   );
