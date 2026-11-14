@@ -1,14 +1,12 @@
 import { Routes, Route } from "react-router-dom";
-import Not_Found from "./pages/404/NotFound";
+import Home from "./Pages/Home";
+import Not_Found from "./Pages/NotFound";
 
 const App = () => {
   return (
     <>
       <Routes>
-        <Route
-          path="/"
-          element={}
-        />
+        <Route path="/" element={<Home />} />
         <Route path="*" element={<Not_Found />} />
       </Routes>
     </>
