@@ -14,7 +14,6 @@ export default function Not_Found() {
         <div className="container flex flex-col md:flex-row items-center justify-between px-5">
           <div className="w-full lg:w-1/2 mx-8">
             <div className="text-7xl text-green-500 font-dark font-extrabold mb-8">
-              {" "}
               404
             </div>
             <p className="text-2xl md:text-3xl font-light leading-normal mb-8">
@@ -29,7 +28,7 @@ export default function Not_Found() {
             </Link>
           </div>
           <div className="w-full lg:flex lg:justify-end lg:w-1/2 mx-5 my-12">
-            <img src={Logo} alt="صفحه مورد نظر پیدا نشد" />
+            <img src={Logo} alt={t("404.title")} />
           </div>
         </div>
       </div>

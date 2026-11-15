@@ -1,7 +1,7 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import en from "../locales/en.json";
-import fa from "../locales/fa.json";
+import en from "@/assets/locales/en.json";
+import fa from "@/assets/locales/fa.json";
 
 const savedLang = localStorage.getItem("lang");
 const browserLang = navigator.language.startsWith("fa") ? "fa" : "en";
@@ -24,7 +24,6 @@ i18n.on("languageChanged", (lng) => {
   document.documentElement.dir = lng === "fa" ? "rtl" : "ltr";
 });
 
-// اعمال اولیه
 document.documentElement.lang = initialLang;
 document.documentElement.dir = initialLang === "fa" ? "rtl" : "ltr";
 

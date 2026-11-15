@@ -49,7 +49,7 @@ export default function Login() {
               <div className="text-center pt-12 pb-12">
                 <p>
                   Don't have an account?{" "}
-                  <a href="register.html" className="underline font-semibold">
+                  <a href="register" className="underline font-semibold">
                     Register here.
                   </a>
                 </p>

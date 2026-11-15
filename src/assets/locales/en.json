@@ -1,0 +1,24 @@
+{
+  "home": {
+    "title": "Welcome To Silo",
+    "subtitle": "Silo is a content management platform that helps you easily create and manage your website.",
+    "about": "About Silo",
+    "login": "Login",
+    "register": "Register"
+  },
+  "404": {
+    "title": "Page Not Found",
+    "paragraph": "Sorry, We Couldn't Find The Page You're Looking For",
+    "btn": "Back to Home Page"
+  },
+  "register": {
+    "title": "Register",
+    "subtitle": "Create your account to get started",
+    "email": "Email",
+    "phone": "Phone",
+    "country": "Country",
+    "submit": "Create Account",
+    "haveAccount": "Already have an account?",
+    "login": "Log in here"
+  }
+}

@@ -1,0 +1,8 @@
+{
+    "ignorePaths": [
+        "src/locales/fa.json",
+        "./vite.config.ts.bak",
+        "**/generated/**",
+        "**/*.min.js"
+    ]
+}
