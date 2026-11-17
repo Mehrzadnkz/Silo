@@ -1,5 +1,5 @@
 // @Cspell:disable
-import { applyTheme, getInitialTheme, toggleTheme } from "@/components/theme";
+import { applyTheme, getInitialTheme, toggleTheme } from "@/config/theme";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -15,7 +15,7 @@ export default function Home() {
 
   return (
     <>
-      <div className="bg-gray-200 dark:bg-gray-800 p-8 flex justify-center flex-col gap-5 items-center h-screen w-screen">
+      <div className="bg-neutral-200 dark:bg-neutral-800 p-8 flex justify-center flex-col gap-5 items-center h-screen w-screen">
         <h1 className="text-2xl font-bold">{t("home.title")}</h1>
         <p className="text-lg">{t("home.subtitle")}</p>
         <div className="flex justify-around items-center w-screen">

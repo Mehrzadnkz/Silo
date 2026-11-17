@@ -1,15 +1,7 @@
+// src/data/countries.ts
 // @Cspell:disable
-function countryCodeToFlag(code: string): string {
-  return code
-    .toUpperCase()
-    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)));
-}
-
-export interface Country {
-  code: string;
-  value: string;
-  flag: string;
-}
+import type { Country } from "@/types/index";
+import { countryCodeToFlag } from "@/lib/flag";
 
 const raw = [
   { code: "AF", value: "+93" },
@@ -209,7 +201,7 @@ const raw = [
   { code: "ZW", value: "+263" },
 ];
 
-export const countrys: Country[] = raw.map((c) => ({
+export const countries: Country[] = raw.map((c) => ({
   ...c,
   flag: countryCodeToFlag(c.code),
 }));

@@ -1,4 +1,9 @@
 {
+  "404": {
+    "title": "Page Not Found",
+    "paragraph": "Sorry, We Couldn't Find The Page You're Looking For",
+    "btn": "Back to Home Page"
+  },
   "home": {
     "title": "Welcome To Silo",
     "subtitle": "Silo is a content management platform that helps you easily create and manage your website.",
@@ -6,19 +11,118 @@
     "login": "Login",
     "register": "Register"
   },
-  "404": {
-    "title": "Page Not Found",
-    "paragraph": "Sorry, We Couldn't Find The Page You're Looking For",
-    "btn": "Back to Home Page"
-  },
   "register": {
     "title": "Register",
     "subtitle": "Create your account to get started",
     "email": "Email",
+    "optional": "optional",
     "phone": "Phone",
     "country": "Country",
+    "password": {
+      "title": "Password",
+      "confirmPassword": "Confirm Password",
+      "description": "At least 8 characters, including uppercase, lowercase, number and special character",
+      "placeholder": {
+        "password": "Enter your Password",
+        "re-password": "Re-enter your Password"
+      }
+    },
+    "acceptTerms": "I agree to the",
+    "termsLink": "Terms of Service",
+    "and": "and",
+    "privacyLink": "Privacy Policy",
+    "newsletter": "Send me news and updates via email",
+    "generatePassword": "Generate",
+    "continue": "Continue",
+    "edit": "Edit",
     "submit": "Create Account",
     "haveAccount": "Already have an account?",
     "login": "Log in here"
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "lastUpdated": "Last updated",
+    "lastUpdatedDate": "January 1, 2025",
+    "intro": "Welcome to Silo. By accessing or using our platform, you agree to be bound by these Terms of Service. Please read them carefully before using the service.",
+    "backHome": "Back to Home",
+    "sections": {
+      "acceptance": {
+        "title": "Acceptance of Terms",
+        "body": "By creating an account or using Silo, you confirm that you have read, understood, and agree to these Terms. If you do not agree, please do not use the service."
+      },
+      "account": {
+        "title": "Account Responsibilities",
+        "body": "You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account. Notify us immediately if you suspect any unauthorized use."
+      },
+      "content": {
+        "title": "User Content",
+        "body": "You retain ownership of any content you upload to Silo. By uploading content, you grant us a non-exclusive license to store, display, and process it solely to provide the service."
+      },
+      "prohibited": {
+        "title": "Prohibited Activities",
+        "body": "You agree not to use Silo for any unlawful purpose, to upload malicious code, to attempt to gain unauthorized access, or to interfere with the platform's normal operation."
+      },
+      "termination": {
+        "title": "Termination",
+        "body": "We reserve the right to suspend or terminate your account at any time if you violate these Terms. You may also delete your account at any time from your account settings."
+      },
+      "changes": {
+        "title": "Changes to Terms",
+        "body": "We may update these Terms from time to time. If we make material changes, we will notify you by email or through the platform. Continued use after changes means you accept the updated Terms."
+      },
+      "contact": {
+        "title": "Contact Us",
+        "body": "If you have any questions about these Terms, please contact us at support@silo.example."
+      }
+    }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated",
+    "lastUpdatedDate": "January 1, 2025",
+    "intro": "At Silo, we take your privacy seriously. This Privacy Policy explains what information we collect, how we use it, and your rights regarding your data.",
+    "backHome": "Back to Home",
+    "sections": {
+      "collect": {
+        "title": "Information We Collect",
+        "body": "We collect information you provide directly, such as your email address, phone number, and password. We also collect usage data such as pages visited and features used to improve the service."
+      },
+      "use": {
+        "title": "How We Use Your Information",
+        "body": "We use your information to create and manage your account, send you important updates, provide customer support, and improve our platform. We do not sell your personal data to third parties."
+      },
+      "share": {
+        "title": "Information Sharing",
+        "body": "We may share your information with trusted service providers (such as SMS and email delivery services) only to the extent necessary to operate the platform. We require them to protect your data."
+      },
+      "security": {
+        "title": "Data Security",
+        "body": "We use industry-standard security measures, including encryption and secure servers, to protect your information. However, no method of transmission over the internet is 100% secure."
+      },
+      "rights": {
+        "title": "Your Rights",
+        "body": "You have the right to access, correct, or delete your personal information at any time. You can do this from your account settings or by contacting us directly."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "We use cookies to keep you logged in, remember your preferences, and understand how you use Silo. You can disable cookies in your browser settings, but some features may not work properly."
+      },
+      "contact": {
+        "title": "Contact Us",
+        "body": "If you have any questions about this Privacy Policy or your data, please contact us at privacy@silo.example."
+      }
+    }
+  },
+  "errors": {
+    "required": "This field is required",
+    "invalidEmail": "Please enter a valid email address",
+    "invalidPhone": "Please enter a valid phone number",
+    "passwordMismatch": "Passwords do not match",
+    "passwordMinLength": "Password must be at least 8 characters long",
+    "passwordUppercase": "Password must contain at least one uppercase letter",
+    "passwordLowercase": "Password must contain at least one lowercase letter",
+    "passwordNumber": "Password must contain at least one number",
+    "passwordSpecial": "Password must contain at least one special character",
+    "termsRequired": "You must accept the terms and privacy policy"
   }
 }

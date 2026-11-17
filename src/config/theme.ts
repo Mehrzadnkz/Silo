@@ -1,4 +1,4 @@
-// src/lib/theme.ts
+// src/config/theme.ts
 export type Theme = "light" | "dark";
 
 const STORAGE_KEY = "theme";
