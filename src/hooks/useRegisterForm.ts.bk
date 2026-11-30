@@ -1,14 +1,15 @@
 // @Cspell:disable
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLoadCountries } from "@/hooks/useLoadCountries";
+import { useLoadCountries } from "./useLoadCountries";
 import {
   formatPhoneInput,
+  getCountryDialCode,
   getPhonePlaceholder,
   isValidPhone,
-} from "@/lib/phone";
-import { generatePassword } from "@/lib/password";
-import type { FormErrors } from "@/types/register";
+} from "../lib/phone";
+import { generatePassword } from "../lib/password";
+import type { FormErrors } from "../types/register";
 
 export function useRegisterForm() {
   const { t, i18n } = useTranslation();
@@ -47,6 +48,9 @@ export function useRegisterForm() {
     setPhone("");
     if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
   };
+
+  // ───── Dial Code Phone ─────
+  const dialCode = getCountryDialCode(selectedCountry); // "+98"
 
   // ───── Password ─────
   const isPasswordValid = (p: string) =>
@@ -157,6 +161,7 @@ export function useRegisterForm() {
     selectedCountry,
     countriesReady,
     phonePlaceholder,
+    dialCode,
     errors,
     passwordValid,
     showPasswordChecklist,
