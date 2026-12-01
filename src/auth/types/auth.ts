@@ -4,9 +4,21 @@
 // Types do not exist at runtime; they only help the editor catch mistakes.
 // =====================================================================
 
+// A single device entry stored in the user's "devices" JSON array.
+// It records which OS/browser/IP was used and when it was first/last seen.
+export interface UserDevice {
+  os: string;
+  browser: string;
+  ip: string;
+  location: string;
+  first_seen: string;
+  last_seen: string;
+}
+
 // A logged-in user as the app uses it
 export interface AuthUser {
   id: string;
+  avatar?: string;
   username: string;
   first_name: string;
   last_name: string;
@@ -16,6 +28,11 @@ export interface AuthUser {
   status: boolean;
   ban: boolean; // true when the account is blocked
   role: string;
+  // These two fields are optional and are NOT stored in the cookie.
+  // The dashboard fetches them separately via getFullProfile() to keep
+  // the cookie small (browsers limit cookies to ~4KB).
+  ip_history?: Record<string, number>;
+  devices?: UserDevice[];
 }
 
 // Error messages shown under form fields.

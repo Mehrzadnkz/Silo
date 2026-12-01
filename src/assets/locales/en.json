@@ -67,14 +67,40 @@
     "title": "Dashboard",
     "logout": "Log out",
     "welcome": "Welcome,",
-    "welcomeSubtitle": "Here you can see your account information.",
-    "profile": "Account information",
-    "fullName": "Full name",
+    "welcomeSubtitle": "Manage your account and security here.",
+    "profile": "Profile",
+    "security": "Security",
+    "fullName": "Full Name",
     "username": "Username",
-    "phone": "Phone number",
+    "phone": "Phone",
     "email": "Email",
+    "notSet": "Not set",
     "verified": "Verified",
-    "notSet": "Not set"
+    "lastLogin": "Last login",
+    "noDevices": "No devices recorded yet.",
+    "ipHistory": "IP history",
+    "allDevices": "All devices",
+    "firstSeen": "First seen",
+    "lastSeen": "Last seen",
+    "login": "login",
+    "logins": "logins",
+    "edit": "Edit",
+    "editProfile": "Edit Profile",
+    "avatar": "Avatar",
+    "uploadFile": "Upload File",
+    "useUrl": "Use URL",
+    "imageUrl": "Image URL",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "role": "Role"
+  },
+  "roles": {
+    "user": "User",
+    "other": "Other"
+  },
+  "common": {
+    "save": "Save",
+    "saving": "Saving..."
   },
   "terms": {
     "title": "Terms of Service",
@@ -173,6 +199,7 @@
     "tooManyAttempts": "Too many attempts, request a new code",
     "codeNotFound": "No code found, request a new one",
     "waitBeforeResend": "Please wait a moment and try again",
-    "smsFailed": "Failed to send SMS"
+    "smsFailed": "Failed to send SMS",
+    "invalidImageUrl": "The URL does not point to a valid image."
   }
 }

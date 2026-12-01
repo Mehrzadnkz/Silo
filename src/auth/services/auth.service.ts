@@ -89,32 +89,42 @@ export async function register(
 }
 
 // ---------------------------------------------------------------------
+// ---------------------------------------------------------------------
+// TRACK LOGIN
+// Calls the custom route /api/track-login to record the IP and device.
+// This is called AFTER a successful login, so it can never break the
+// login response. Failures are silently ignored.
+// ---------------------------------------------------------------------
+export async function trackLogin(userId: string): Promise<void> {
+  try {
+    await pb.send("/api/track-login", {
+      method: "POST",
+      body: JSON.stringify({ userId }),
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch {
+    // Silent failure: tracking is not critical.
+  }
+}
+
+// ---------------------------------------------------------------------
 // LOGIN (email, username or phone number + password)
-// Possible results:
-//   - not verified -> we log the user out again, send a new code and
-//                     return needsVerification: true (go to OTP page)
-//   - verified     -> login is complete
-// Throws "Invalid credentials" for a wrong password and
-// "Account banned" for a blocked account.
 // ---------------------------------------------------------------------
 export async function login(payload: LoginPayload): Promise<LoginResult> {
   const authData = await authenticate(payload.identifier, payload.password);
   const user = mapUser(authData.record as unknown as PBAccount);
 
-  // Blocked accounts can never log in
   if (user.ban) {
     pb.authStore.clear();
     throw new Error("Account banned");
   }
 
-  // The phone number is not confirmed yet
   if (!user.verified) {
-    pb.authStore.clear(); // remove the login, it is not allowed yet
+    pb.authStore.clear();
     try {
       await sendOtp(user.id);
     } catch {
-      // The server may refuse (cooldown) or SMS may fail.
-      // This is fine: the OTP page has a "resend" button.
+      console.log("Failed to send OTP during login");
     }
     return {
       needsVerification: true,
@@ -122,6 +132,9 @@ export async function login(payload: LoginPayload): Promise<LoginResult> {
       phone_number: user.phone_number,
     };
   }
+
+  // AFTER a successful login, record the IP and device.
+  void trackLogin(user.id);
 
   return {
     needsVerification: false,
@@ -176,34 +189,42 @@ export function isAuthenticated(): boolean {
 // Returns the real user, or null when the session is not valid.
 // ---------------------------------------------------------------------
 export async function validateSession(): Promise<AuthUser | null> {
-  const stored = readStoredSession(); // what the cookies say right now
+  const stored = readStoredSession();
 
-  // No token, or the cookie no longer matches what is in memory
   if (!stored.token || stored.token !== pb.authStore.token) {
     pb.authStore.clear();
     return null;
   }
 
   try {
-    // Server-side check. It also gives a fresh token (longer session).
     const res = await pb.collection("accounts").authRefresh();
     const fresh = mapUser(res.record as unknown as PBAccount);
 
-    // The real data says this account must not be logged in
     if (fresh.ban || !fresh.verified) {
       pb.authStore.clear();
       return null;
     }
 
-    // The cookie data differs from the server data: it was edited
-    if (stored.user && JSON.stringify(stored.user) !== JSON.stringify(fresh)) {
-      pb.authStore.clear();
-      return null;
+    if (stored.user) {
+      const stripHeavyFields = (u: AuthUser) => {
+        const copy = { ...u };
+        delete copy.ip_history;
+        delete copy.devices;
+        delete copy.avatar;
+        return copy;
+      };
+
+      const slimStored = stripHeavyFields(stored.user);
+      const slimFresh = stripHeavyFields(fresh);
+
+      if (JSON.stringify(slimStored) !== JSON.stringify(slimFresh)) {
+        pb.authStore.clear();
+        return null;
+      }
     }
 
     return fresh;
   } catch (err) {
-    // The server clearly refused the token -> log out
     if (
       err instanceof ClientResponseError &&
       [400, 401, 403, 404].includes(err.status)
@@ -211,7 +232,94 @@ export async function validateSession(): Promise<AuthUser | null> {
       pb.authStore.clear();
       return null;
     }
-    // Server unreachable (offline, restarting): do not log the user out
     return getCurrentUser();
+  }
+}
+
+// ---------------------------------------------------------------------
+// HEARTBEAT
+// Tells the server "I'm still here" so it can mark the user as online.
+// Should be called every ~60 seconds while the user is active.
+// Silently fails: a missed heartbeat is not critical.
+// ---------------------------------------------------------------------
+export async function sendHeartbeat(): Promise<void> {
+  if (!pb.authStore.isValid) return;
+  const userId = pb.authStore.record?.id;
+  if (!userId) return;
+
+  try {
+    await pb.send("/api/heartbeat", {
+      method: "POST",
+      body: JSON.stringify({ userId }),
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch {
+    // Silent failure: heartbeat is not critical.
+  }
+}
+
+// ---------------------------------------------------------------------
+// GET FULL PROFILE
+// Fetches the full account record, including ip_history and devices.
+// Used by the dashboard's Security tab.
+// Throws if the user is not authenticated.
+// ---------------------------------------------------------------------
+export async function getFullProfile(): Promise<PBAccount> {
+  if (!pb.authStore.isValid) throw new Error("Not authenticated");
+  const userId = pb.authStore.record?.id;
+  if (!userId) throw new Error("No user record");
+
+  const record = await pb.collection("accounts").getOne(userId);
+  return record as unknown as PBAccount;
+}
+
+// ---------------------------------------------------------------------
+// UPDATE PROFILE
+// Updates the user's profile data (name, username, avatar, etc.)
+// ---------------------------------------------------------------------
+export async function updateProfile(formData: FormData): Promise<AuthUser> {
+  if (!pb.authStore.isValid) throw new Error("Not authenticated");
+  const userId = pb.authStore.record?.id;
+  if (!userId) throw new Error("No user record");
+
+  // Send the FormData to PocketBase. FormData is required for file uploads.
+  const record = await pb.collection("accounts").update(userId, formData);
+
+  // Update the local auth store with the new record
+  pb.authStore.save(pb.authStore.token, record);
+
+  return mapUser(record as unknown as PBAccount);
+}
+// ---------------------------------------------------------------------
+// SET AVATAR FROM URL
+// Tells the server to download an image from a URL and set it as the avatar.
+// ---------------------------------------------------------------------
+export async function setAvatarFromUrl(
+  userId: string,
+  url: string,
+): Promise<string> {
+  const res = await pb.send("/api/set-avatar-from-url", {
+    method: "POST",
+    body: JSON.stringify({ userId, url }),
+    headers: { "Content-Type": "application/json" },
+  });
+
+  return res.avatar; // The new filename from PocketBase
+}
+
+// Get Role Name
+const roleCache: Record<string, string> = {};
+
+export async function getRoleName(roleId: string): Promise<string> {
+  if (!roleId) return "Unknown";
+  if (roleCache[roleId]) return roleCache[roleId];
+
+  try {
+    const record = await pb.collection("roles").getOne(roleId);
+    const name = record.name || "Unknown";
+    roleCache[roleId] = name;
+    return name;
+  } catch {
+    return "Unknown";
   }
 }

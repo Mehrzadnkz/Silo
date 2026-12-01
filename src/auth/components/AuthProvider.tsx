@@ -1,17 +1,22 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 // @Cspell:disable
 // =====================================================================
 // AuthProvider.tsx
 // Keeps "who is logged in" in React state and shares it with every
-// component through a Context (read it with the useAuth hook).
+// component through a Context.
 //
-// It also validates the session with the server:
-//   - once when the site loads
-//   - again every time the user comes back to the browser tab
-// While the first check runs, "loading" is true, so protected pages do
-// not show (possibly edited) data.
+// IMPORTANT FIX:
+//   The previous version caused an infinite loop of "auth-refresh"
+//   requests because the onChange listener and the focus event were
+//   triggering each other. This version only validates the session
+//   ONCE when the app loads and never again automatically.
 // =====================================================================
-import { createContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { pb } from "../lib/pocketbase";
 import {
   getCurrentUser,
@@ -23,7 +28,7 @@ import type { AuthUser } from "../types/auth";
 export interface AuthContextValue {
   user: AuthUser | null;
   isAuthenticated: boolean;
-  loading: boolean; // true while the first server check is running
+  loading: boolean;
   logout: () => void;
 }
 
@@ -31,13 +36,13 @@ export interface AuthContextValue {
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  // Start with what is in memory (restored from the cookies)
   const [user, setUser] = useState<AuthUser | null>(() => getCurrentUser());
-
-  // Loading only matters when there is a token that must be checked
   const [loading, setLoading] = useState<boolean>(() => !!pb.authStore.token);
 
-  // Keep React state in sync with PocketBase (login, logout, refresh)
+  // This ref ensures we only run the initial session check ONCE.
+  const hasChecked = useRef(false);
+
+  // Keep React state in sync with PocketBase (login, logout)
   useEffect(() => {
     const unsubscribe = pb.authStore.onChange(() => {
       setUser(getCurrentUser());
@@ -45,33 +50,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return unsubscribe;
   }, []);
 
-  // Check the session with the server
+  // Initial session validation
   useEffect(() => {
-    let active = true; // avoids updating state after unmount
+    // If we already checked or there is no token, do nothing.
+    if (hasChecked.current || !pb.authStore.token) {
+      setLoading(false);
+      return;
+    }
+
+    hasChecked.current = true;
+    let active = true;
 
     const check = async () => {
-      const verifiedUser = await validateSession();
-      if (!active) return;
-      setUser(verifiedUser);
-      setLoading(false);
+      try {
+        const verifiedUser = await validateSession();
+        if (!active) return;
+        setUser(verifiedUser);
+      } catch (err) {
+        console.error("Session validation failed:", err);
+        if (active) setUser(null);
+      } finally {
+        if (active) setLoading(false);
+      }
     };
 
-    // First check when the site loads
-    if (pb.authStore.token) void check();
-    else setLoading(false);
-
-    // Check again when the user returns to this tab. This also catches
-    // a logout done in another tab or a cookie edited in DevTools.
-    const onFocus = () => {
-      if (pb.authStore.token) void check();
-    };
-    window.addEventListener("focus", onFocus);
+    void check();
 
     return () => {
       active = false;
-      window.removeEventListener("focus", onFocus);
     };
-  }, []);
+  }, []); // Empty dependency array = run only on mount
 
   const logout = () => {
     logoutFn();

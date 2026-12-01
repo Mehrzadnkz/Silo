@@ -12,6 +12,7 @@
 import { pb } from "../lib/pocketbase";
 import { mapUser, type PBAccount } from "../lib/mapUser";
 import type { OtpVerifyPayload, OtpVerifyResponse } from "../types/auth";
+import { trackLogin } from "./auth.service";
 
 // Ask the server to create a new 6 digit code and send it to the
 // phone number of this user. The code itself is NOT returned here.
@@ -35,13 +36,13 @@ export async function verifyOtp(
   const res = await pb.send("/api/verify", {
     method: "POST",
     body: JSON.stringify({ userId: payload.userId, code: payload.code }),
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
   });
 
-  // Save the login (this also triggers the cookie save in pocketbase.ts)
   pb.authStore.save(res.data.token, res.data.user);
+
+  // Record the IP and device after OTP verification too.
+  void trackLogin(payload.userId);
 
   return {
     token: res.data.token,

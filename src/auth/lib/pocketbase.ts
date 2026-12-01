@@ -134,12 +134,17 @@ pb.authStore.onChange(() => {
   const expires = getTokenExpiry(token);
   writeCookie(TOKEN_COOKIE, token, expires);
 
-  // Store only the fields the app needs, not the whole raw record
+  // Store only the fields the app needs, not the whole raw record.
   if (record) {
-    writeCookie(
-      USER_COOKIE,
-      JSON.stringify(mapUser(record as unknown as PBAccount)),
-      expires,
-    );
+    const fullUser = mapUser(record as unknown as PBAccount);
+    // IMPORTANT: ip_history and devices can grow large (many devices).
+    // We strip them here to stay well under the ~4KB cookie limit.
+    // The dashboard fetches them separately when needed.
+    const slimUser = {
+      ...fullUser,
+      ip_history: undefined,
+      devices: undefined,
+    };
+    writeCookie(USER_COOKIE, JSON.stringify(slimUser), expires);
   }
 });
