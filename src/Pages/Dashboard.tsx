@@ -14,11 +14,19 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth";
-import { getFullProfile, getRoleName } from "@/auth/services/auth.service";
+import { getFullProfile } from "@/auth/services/auth.service";
 import type { PBAccount } from "@/auth/lib/mapUser";
 import { mapUser } from "@/auth/lib/mapUser";
-import { LogOut, ShieldCheck, User, Edit, Smartphone } from "lucide-react";
+import {
+  LogOut,
+  ShieldCheck,
+  User,
+  Edit,
+  Smartphone,
+  LayoutDashboard,
+} from "lucide-react";
 import EditProfileModal from "./EditProfileModal";
+import { usePermissions } from "@/auth/hooks/usePermissions";
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -28,10 +36,9 @@ export default function Dashboard() {
   const [security, setSecurity] = useState<PBAccount | null>(null);
   const [isEditing, setIsEditing] = useState(false); // State for the modal
 
-  const [roleName, setRoleName] = useState("...");
-
   const hasFetchedSecurity = useRef(false);
-  const hasFetchedRole = useRef(false);
+
+  const { hasAccess } = usePermissions();
 
   useEffect(() => {
     if (hasFetchedSecurity.current) return;
@@ -44,12 +51,6 @@ export default function Dashboard() {
     }, 500);
     return () => clearTimeout(timer);
   }, []);
-
-  useEffect(() => {
-    if (!user?.role || hasFetchedRole.current) return;
-    hasFetchedRole.current = true;
-    getRoleName(user.role).then(setRoleName);
-  }, [user?.role]);
 
   if (!user) return null;
 
@@ -85,11 +86,16 @@ export default function Dashboard() {
           <h1 className="text-lg font-bold sm:text-xl">
             {t("dashboard.title")}
           </h1>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex items-center gap-2 rounded-xl border border-neutral-200 px-3 py-2 text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-100 sm:text-sm dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
-          >
+          {hasAccess("admin_panel", "read") && (
+            <button
+              onClick={() => navigate("/admin")}
+              className="flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-900/50 dark:bg-blue-900/20 dark:text-blue-400"
+            >
+              <LayoutDashboard className="size-4" />
+              Admin Panel
+            </button>
+          )}
+          <button onClick={handleLogout} className="...">
             <LogOut className="size-4" />
             {t("dashboard.logout")}
           </button>
@@ -171,7 +177,7 @@ export default function Dashboard() {
                 <dd>
                   <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
                     <ShieldCheck className="size-3" />
-                    {roleName}
+                    {hasAccess("admin_panel", "read") ? "Admin" : "Member"}
                   </span>
                 </dd>
               </div>

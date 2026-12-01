@@ -32,6 +32,6 @@
   },
   "include": [
     "src",
-    "src/components/i18n.ts"
+    "src/config/i18n.ts"
   ]
 }

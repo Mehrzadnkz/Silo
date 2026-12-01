@@ -4,5 +4,9 @@
         "./vite.config.ts.bak",
         "**/generated/**",
         "**/*.min.js"
+    ],
+    "words": [
+        "confirmemail",
+        "zzjwon"
     ]
 }

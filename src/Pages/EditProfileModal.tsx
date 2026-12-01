@@ -4,7 +4,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth";
-import { updateProfile, setAvatarFromUrl } from "@/auth/services/auth.service";
+import {
+  updateProfile,
+  setAvatarFromUrl,
+  requestEmailChange,
+} from "@/auth/services/auth.service";
 import { X } from "lucide-react";
 
 interface Props {
@@ -39,13 +43,18 @@ export default function EditProfileModal({ onClose }: Props) {
       formData.append("first_name", firstName);
       formData.append("last_name", lastName);
       formData.append("username", username);
-      formData.append("email", email);
 
       // If the user chose to upload a file, append it to the form data
       if (avatarMode === "file" && avatarFile) {
         formData.append("avatar", avatarFile);
       }
 
+      // If the email was changed, request the email change.
+      // PocketBase will send a confirmation link to the NEW email.
+      if (user?.email !== email.trim() && email.trim() !== "") {
+        await requestEmailChange(email.trim());
+        alert(t("dashboard.emailChangeRequested"));
+      }
       await updateProfile(formData);
 
       // 2. If the user chose to use a URL, call the custom route
@@ -59,12 +68,15 @@ export default function EditProfileModal({ onClose }: Props) {
     } catch (err) {
       // PocketBase puts field errors in err.response.data
       const pbErrors =
-        (err as { response?: { data?: Record<string, unknown> } })?.response
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (err as { response?: { data?: Record<string, any> } })?.response
           ?.data ?? {};
-      if (pbErrors.username) {
+      if (pbErrors.username.code) {
         setError(t("errors.usernameTaken"));
-      } else if (pbErrors?.error === "URL does not point to a valid image") {
+      } else if (pbErrors.error === "URL does not point to a valid image") {
         setError(t("errors.invalidImageUrl"));
+      } else if (pbErrors.email.code === "validation_not_unique") {
+        setError(t("errors.emailTaken"));
       } else {
         setError(t("errors.serverError"));
       }

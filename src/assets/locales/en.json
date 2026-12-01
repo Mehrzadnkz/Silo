@@ -92,7 +92,24 @@
     "imageUrl": "Image URL",
     "firstName": "First Name",
     "lastName": "Last Name",
-    "role": "Role"
+    "emailChangeRequested": "A confirmation link has been sent to your new email address. Please check your inbox.",
+    "role": "Role",
+
+    "sidebarTitle": "Menu",
+    "subscription": "Subscription",
+    "myAccounts": "My Accounts",
+    "persons": "Persons",
+    "vehicles": "Vehicles",
+    "adminPanel": "Admin Panel",
+    "menu": "Menu"
+  },
+  "confirmEmail": {
+    "title": "Confirm Email Change",
+    "subtitle": "Please enter your password to confirm the email change.",
+    "password": "Password",
+    "confirm": "Confirm Change",
+    "success": "Your email has been successfully changed.",
+    "error": "Invalid token or incorrect password."
   },
   "roles": {
     "user": "User",

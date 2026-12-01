@@ -4,6 +4,18 @@
 // Types do not exist at runtime; they only help the editor catch mistakes.
 // =====================================================================
 
+// The structure of module permissions.
+// Example: { "vehicles": ["read", "write"], "persons": ["read"] }
+export type ModulePermission = "read" | "write" | "delete";
+export type ModulePermissions = Record<string, ModulePermission[]>;
+
+// The permissions that can be assigned to a role or a specific user.
+export interface Permissions {
+  full_access: boolean;
+  is_founder: boolean;
+  module_permissions: ModulePermissions;
+}
+
 // A single device entry stored in the user's "devices" JSON array.
 // It records which OS/browser/IP was used and when it was first/last seen.
 export interface UserDevice {
@@ -28,6 +40,10 @@ export interface AuthUser {
   status: boolean;
   ban: boolean; // true when the account is blocked
   role: string;
+
+  // Overrides for this specific user (if any)
+  permissions_overrides?: Partial<Permissions>;
+
   // These two fields are optional and are NOT stored in the cookie.
   // The dashboard fetches them separately via getFullProfile() to keep
   // the cookie small (browsers limit cookies to ~4KB).
