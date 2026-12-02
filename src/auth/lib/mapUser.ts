@@ -1,8 +1,9 @@
 // =====================================================================
 // mapUser.ts
-// Converts a raw PocketBase record into the AuthUser object.
 // =====================================================================
 import type { AuthUser, UserDevice, Permissions } from "../types/auth";
+
+type JsonField<T> = T | string | null | undefined;
 
 export interface PBAccount {
   id: string;
@@ -17,8 +18,45 @@ export interface PBAccount {
   role?: string;
   avatar?: string;
   permissions_overrides?: Partial<Permissions>;
-  ip_history?: Record<string, number>;
-  devices?: UserDevice[];
+  ip_history?: JsonField<Record<string, number>>;
+  devices?: JsonField<UserDevice[]>;
+}
+
+function parseJson<T>(
+  value: JsonField<T>,
+  fallback: T,
+  expectedType: "object" | "array",
+): T {
+  if (!value) return fallback;
+
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      if (expectedType === "array" && Array.isArray(parsed)) return parsed as T;
+      if (
+        expectedType === "object" &&
+        parsed !== null &&
+        typeof parsed === "object" &&
+        !Array.isArray(parsed)
+      ) {
+        return parsed as T;
+      }
+    } catch {
+      return fallback;
+    }
+  }
+
+  if (expectedType === "array" && Array.isArray(value)) return value as T;
+  if (
+    expectedType === "object" &&
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value)
+  ) {
+    return value as T;
+  }
+
+  return fallback;
 }
 
 export function mapUser(model: PBAccount): AuthUser {
@@ -35,7 +73,11 @@ export function mapUser(model: PBAccount): AuthUser {
     role: model.role || "",
     avatar: model.avatar || "",
     permissions_overrides: model.permissions_overrides || {},
-    ip_history: model.ip_history || {},
-    devices: model.devices || [],
+    ip_history: parseJson<Record<string, number>>(
+      model.ip_history,
+      {},
+      "object",
+    ),
+    devices: parseJson<UserDevice[]>(model.devices, [], "array"),
   };
 }

@@ -1,37 +1,44 @@
+//@Cspell:disable
 // =====================================================================
 // Sidebar.tsx
-// A responsive sidebar that can be toggled on mobile.
+// A responsive sidebar with nested menu items, theme and language toggles.
 // =====================================================================
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { X, LogOut } from "lucide-react";
+import { X, LogOut, ChevronDown, Sun, Moon, Globe } from "lucide-react";
 import { useAuth } from "@/auth";
 import { useTranslation } from "react-i18next";
+import { applyTheme, getInitialTheme, toggleTheme } from "@/config/theme";
 import type { LucideIcon } from "lucide-react";
 
 export interface SidebarItem {
   name: string;
-  path: string;
+  path?: string;
   icon: LucideIcon;
+  children?: SidebarItem[];
 }
 
 interface Props {
   items: SidebarItem[];
   isOpen: boolean;
   onClose: () => void;
-  toggleLang: () => void;
-  toggleTheme: () => void;
 }
 
-export default function Sidebar({
-  items,
-  isOpen,
-  onClose,
-  toggleLang,
-  toggleTheme,
-}: Props) {
+export default function Sidebar({ items, isOpen, onClose }: Props) {
   const location = useLocation();
   const { logout } = useAuth();
   const { t, i18n } = useTranslation();
+
+  // Theme setup
+  applyTheme(getInitialTheme());
+
+  // Language toggle
+  const toggleLang = () => {
+    i18n.changeLanguage(i18n.language === "en" ? "fa" : "en");
+  };
+
+  // Check if dark mode is active for the icon
+  const isDark = document.documentElement.classList.contains("dark");
 
   const handleLogout = () => {
     logout();
@@ -68,45 +75,38 @@ export default function Sidebar({
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex-1 space-y-2 overflow-y-auto">
-          {items.map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname === item.path;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                onClick={onClose}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
-                    : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
-                }`}
-              >
-                <Icon className="size-4" />
-                {item.name}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 space-y-1 overflow-y-auto">
+          {items.map((item) => (
+            <SidebarMenuItem
+              key={item.name}
+              item={item}
+              currentPath={location.pathname}
+              onClose={onClose}
+            />
+          ))}
         </nav>
 
         {/* Footer: Theme, Language and Logout */}
         <div className="mt-auto space-y-3 border-t pt-4 dark:border-neutral-800">
-          {/* Language & Theme Toggles - Exact code you provided */}
-          <div className="flex flex-col gap-2">
+          {/* Language & Theme Toggles */}
+          <div className="flex gap-2">
             <button
               onClick={toggleLang}
-              className="ml-4 rounded bg-gray-200 px-3 py-1 text-sm font-medium text-gray-800 dark:bg-neutral-800 dark:text-neutral-200"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-neutral-100 px-2 py-2 text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
             >
-              {i18n.language === "en" ? "🇮🇷 فارسی" : "🇬🇧 English"}
+              <Globe className="size-3.5" />
+              {i18n.language === "en" ? "FA" : "EN"}
             </button>
             <button
               onClick={toggleTheme}
-              className="ml-4 rounded bg-gray-200 px-3 py-1 text-sm font-medium text-gray-800 dark:bg-neutral-800 dark:text-neutral-200"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-neutral-100 px-2 py-2 text-xs font-semibold text-neutral-700 transition-colors hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
             >
-              {document.documentElement.classList.contains("dark") === true
-                ? "☀️"
-                : "🌙"}
+              {isDark ? (
+                <Sun className="size-3.5" />
+              ) : (
+                <Moon className="size-3.5" />
+              )}
+              {isDark ? "روشن" : "تاریک"}
             </button>
           </div>
 
@@ -121,5 +121,94 @@ export default function Sidebar({
         </div>
       </aside>
     </>
+  );
+}
+
+// ---------------------------------------------------------------------
+// SidebarMenuItem
+// Recursive component to handle nested items. Uses Link for navigation.
+// ---------------------------------------------------------------------
+function SidebarMenuItem({
+  item,
+  currentPath,
+  onClose,
+}: {
+  item: SidebarItem;
+  currentPath: string;
+  onClose: () => void;
+}) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const Icon = item.icon;
+
+  // Check if this item or any of its children is the active route.
+  const isActive = item.path === currentPath;
+  const hasActiveChild = item.children?.some(
+    (child) => child.path === currentPath,
+  );
+
+  // If the item has children, toggle expansion on click.
+  const handleToggle = () => {
+    if (item.children) {
+      setIsExpanded(!isExpanded);
+    }
+  };
+
+  // Style for the item container
+  const baseClass = `flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors`;
+  const activeClass = `bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400`;
+  const inactiveClass = `text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800`;
+
+  return (
+    <div>
+      {/* If the item has a path, wrap it in a Link for navigation */}
+      {item.path ? (
+        <Link
+          to={item.path}
+          onClick={onClose}
+          className={`${baseClass} ${
+            isActive || hasActiveChild ? activeClass : inactiveClass
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <Icon className="size-4" />
+            <span>{item.name}</span>
+          </div>
+        </Link>
+      ) : (
+        /* If the item has no path (only children), just a clickable div */
+        <div
+          onClick={handleToggle}
+          className={`${baseClass} cursor-pointer ${
+            hasActiveChild ? activeClass : inactiveClass
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <Icon className="size-4" />
+            <span>{item.name}</span>
+          </div>
+          {item.children && (
+            <ChevronDown
+              className={`size-4 transition-transform ${
+                isExpanded ? "rotate-180" : ""
+              }`}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Children Items */}
+      {item.children && isExpanded && (
+        <div className="ml-4 mt-1 space-y-1 border-l border-neutral-200 pl-2 dark:border-neutral-800">
+          {item.children.map((child) => (
+            <SidebarMenuItem
+              key={child.name}
+              item={child}
+              currentPath={currentPath}
+              onClose={onClose}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

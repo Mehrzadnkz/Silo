@@ -95,13 +95,23 @@
     "emailChangeRequested": "A confirmation link has been sent to your new email address. Please check your inbox.",
     "role": "Role",
 
+    "noActivity": "No recent activity.",
     "sidebarTitle": "Menu",
     "subscription": "Subscription",
     "myAccounts": "My Accounts",
     "persons": "Persons",
     "vehicles": "Vehicles",
     "adminPanel": "Admin Panel",
-    "menu": "Menu"
+    "menu": "Menu",
+    "activityLogin": "Logged in",
+    "activityUsernameChange": "Changed username",
+    "activityTicket": "Created support ticket",
+    "timeAgo2h": "2 hours ago",
+    "timeAgo1d": "Yesterday",
+    "timeAgo3d": "3 days ago",
+    "accountSettings": "Account Settings",
+    "vpn": "VPN",
+    "support": "Support Tickets"
   },
   "confirmEmail": {
     "title": "Confirm Email Change",
@@ -118,6 +128,33 @@
   "common": {
     "save": "Save",
     "saving": "Saving..."
+  },
+  "settings": {
+    "accountTitle": "Account Settings",
+    "securityTitle": "Security",
+    "devicesTitle": "Logged-in Devices",
+    "logoutDevice": "Log out",
+    "changePasswordTitle": "Change Password",
+    "oldPassword": "Current Password",
+    "newPassword": "New Password",
+    "changePasswordButton": "Change Password",
+    "passwordChanged": "Password changed successfully.",
+    "supportTitle": "Support Tickets",
+    "supportEmpty": "You have no support tickets yet.",
+    "lastSeen": "Last seen",
+    "noDevices": "No devices recorded yet.",
+    "newTicket": "New Ticket",
+    "subject": "Subject",
+    "message": "Message",
+    "subscriptionTitle": "Subscription",
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "noActiveSubscription": "You do not have an active subscription.",
+    "buySubscription": "Buy Subscription",
+    "copied": "Copied to clipboard.",
+    "copyConfig": "Copy Config",
+    "noConfigs": "No VPN configs available.",
+    "editTicket": "Edit Ticket"
   },
   "terms": {
     "title": "Terms of Service",

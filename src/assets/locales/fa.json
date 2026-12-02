@@ -101,7 +101,19 @@
     "persons": "افراد",
     "vehicles": "ماشین‌ها",
     "adminPanel": "پنل ادمین",
-    "menu": "منو"
+    "menu": "منو",
+
+    "noActivity": "فعالیتی ثبت نشده است.",
+    "recentActivity": "فعالیت‌های اخیر",
+    "accountSettings": "تنظیمات اکانت",
+    "vpn": "فیلترشکن (VPN)",
+    "support": "تیکت پشتیبانی",
+    "activityLogin": "ورود به حساب",
+    "activityUsernameChange": "تغییر نام کاربری",
+    "activityTicket": "ایجاد تیکت پشتیبانی",
+    "timeAgo2h": "۲ ساعت پیش",
+    "timeAgo1d": "دیروز",
+    "timeAgo3d": "۳ روز پیش"
   },
   "confirmEmail": {
     "title": "تایید تغییر ایمیل",
@@ -118,6 +130,33 @@
   "common": {
     "save": "ذخیره",
     "saving": "در حال ذخیره..."
+  },
+  "settings": {
+    "accountTitle": "تنظیمات اکانت",
+    "securityTitle": "امنیت",
+    "devicesTitle": "دستگاه‌های وارد شده",
+    "logoutDevice": "خارج کردن",
+    "changePasswordTitle": "تغییر رمز عبور",
+    "oldPassword": "رمز عبور فعلی",
+    "newPassword": "رمز عبور جدید",
+    "changePasswordButton": "تغییر رمز عبور",
+    "passwordChanged": "رمز عبور با موفقیت تغییر کرد.",
+    "supportTitle": "تیکت‌های پشتیبانی",
+    "supportEmpty": "شما هنوز تیکتی ثبت نکرده‌اید.",
+    "lastSeen": "آخرین بازدید",
+    "noDevices": "هنوز دستگاهی ثبت نشده است.",
+    "newTicket": "تیکت جدید",
+    "subject": "موضوع",
+    "message": "پیام",
+    "subscriptionTitle": "اشتراک",
+    "startDate": "تاریخ شروع",
+    "endDate": "تاریخ پایان",
+    "noActiveSubscription": "شما اشتراک فعالی ندارید.",
+    "buySubscription": "خرید اشتراک",
+    "copied": "در کلیپ‌بورد کپی شد.",
+    "copyConfig": "کپی کانفیگ",
+    "noConfigs": "کانفیگ VPN موجود نیست.",
+    "editTicket": "ویرایش تیکت"
   },
   "terms": {
     "title": "قوانین و مقررات",
