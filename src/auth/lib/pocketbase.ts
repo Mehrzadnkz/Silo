@@ -16,6 +16,7 @@
 import PocketBase, { BaseAuthStore, type RecordModel } from "pocketbase";
 import { mapUser, type PBAccount } from "./mapUser";
 import type { AuthUser } from "../types/auth";
+import { clearSessionKey, getSessionKey } from "./session";
 
 const TOKEN_COOKIE = "silo_token";
 const USER_COOKIE = "silo_user";
@@ -26,12 +27,55 @@ const LEGACY_COOKIE = "pb_auth";
 // The default store would ALSO copy everything into localStorage,
 // which is exactly what we do not want.
 export const pb = new PocketBase(
-  import.meta.env.VITE_PB_URL || "http://127.0.0.1:8090",
+  import.meta.env.VITE_PB_URL || "http://192.168.1.2:8090",
   new BaseAuthStore(),
 );
 
 // Do not cancel a running request when a new identical one starts
 pb.autoCancellation(false);
+
+// ---------------------------------------------------------------------
+// Per-device sessions
+// Every request carries this browser's session key so the server can
+// reject a device that was signed out from another device.
+// (Server side: PocketBase/pb_hooks/sessions.pb.js)
+// ---------------------------------------------------------------------
+pb.beforeSend = (url, options) => {
+  // The login request must not carry the old key: a device that was
+  // kicked out has to be able to sign in again.
+  if (url.includes("/auth-with-password")) {
+    return { url, options };
+  }
+
+  return {
+    url,
+    options: {
+      ...options,
+      headers: {
+        ...(options.headers ?? {}),
+        "X-Session-Key": getSessionKey(),
+      },
+    },
+  };
+};
+
+pb.afterSend = (response, data) => {
+  const revoked =
+    response.status === 401 &&
+    typeof data?.message === "string" &&
+    data.message.includes("signed out");
+
+  if (revoked) {
+    clearSessionKey();
+    pb.authStore.clear();
+
+    if (!window.location.pathname.startsWith("/login")) {
+      window.location.assign("/login");
+    }
+  }
+
+  return data;
+};
 
 // ---------------------------------------------------------------------
 // Small cookie helpers

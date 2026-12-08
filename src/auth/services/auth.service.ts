@@ -14,6 +14,9 @@ import type {
   Permissions,
 } from "../types/auth";
 import { sendOtp } from "./otp.service";
+import { clearSessionKey, rotateSessionKey } from "../lib/session";
+import { registerCurrentSession } from "@/services/sessions.service";
+import { normalizeModulePermissions } from "@/lib/permissions";
 
 // ---------------------------------------------------------------------
 // Normalize the identifier (email, phone, or username) for login.
@@ -45,6 +48,10 @@ async function authenticate(identifier: string, password: string) {
 // ---------------------------------------------------------------------
 // REGISTER
 // ---------------------------------------------------------------------
+// The default role for self-registered accounts ("Member").
+// Without it the account has an empty role and therefore no permissions.
+const DEFAULT_ROLE_ID = "03k7zzjwon";
+
 export async function register(
   payload: RegisterPayload,
 ): Promise<{ userId: string; phone_number: string }> {
@@ -54,6 +61,7 @@ export async function register(
     phone_number: payload.phone_number,
     password: payload.password,
     passwordConfirm: payload.passwordConfirm,
+    role: payload.role || DEFAULT_ROLE_ID,
   });
 
   await sendOtp(record.id);
@@ -90,6 +98,10 @@ export async function login(payload: LoginPayload): Promise<LoginResult> {
   // AFTER a successful login, record the IP and device.
   void trackLogin(user.id);
 
+  // A new login means a new device session for this browser.
+  rotateSessionKey();
+  void registerCurrentSession().catch(() => {});
+
   return { needsVerification: false, token: authData.token, user };
 }
 
@@ -98,6 +110,7 @@ export async function login(payload: LoginPayload): Promise<LoginResult> {
 // ---------------------------------------------------------------------
 export function logout(): void {
   pb.authStore.clear();
+  clearSessionKey();
 }
 
 // ---------------------------------------------------------------------
@@ -172,6 +185,26 @@ export async function trackLogin(userId: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------------
+// HEARTBEAT (keeps "status" / "last_activity" accurate)
+// The server route is defined in pb_hooks/status_tracking.pb.js and marks
+// the user offline after 5 minutes without a heartbeat.
+// ---------------------------------------------------------------------
+export async function sendHeartbeat(): Promise<void> {
+  const userId = pb.authStore.record?.id;
+  if (!pb.authStore.isValid || !userId) return;
+
+  try {
+    await pb.send("/api/heartbeat", {
+      method: "POST",
+      body: JSON.stringify({ userId }),
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch {
+    // Silent failure: heartbeats are best-effort and retried on the next tick.
+  }
+}
+
+// ---------------------------------------------------------------------
 // GET FULL PROFILE
 // ---------------------------------------------------------------------
 export async function getFullProfile(): Promise<PBAccount> {
@@ -198,7 +231,9 @@ export async function getRoleDetails(
     const details: Permissions = {
       full_access: record.full_access === true,
       is_founder: record.is_founder === true,
-      module_permissions: record.module_permissions || {},
+      can_view_logs: record.can_view_logs === true,
+      rank: typeof record.rank === "number" ? record.rank : 0,
+      module_permissions: normalizeModulePermissions(record.module_permissions),
     };
     roleDetailsCache[roleId] = details;
     return details;
@@ -219,6 +254,31 @@ export async function updateProfile(formData: FormData): Promise<AuthUser> {
   pb.authStore.save(pb.authStore.token, record);
 
   return mapUser(record as unknown as PBAccount);
+}
+
+// ---------------------------------------------------------------------
+// CHANGE PASSWORD
+// PocketBase validates "oldPassword" itself: a wrong current password
+// comes back as a 400 response.
+// ---------------------------------------------------------------------
+export async function changePassword(payload: {
+  oldPassword: string;
+  password: string;
+  passwordConfirm: string;
+}): Promise<void> {
+  if (!pb.authStore.isValid) throw new Error("Not authenticated");
+  const userId = pb.authStore.record?.id;
+  if (!userId) throw new Error("No user record");
+
+  try {
+    const record = await pb.collection("accounts").update(userId, payload);
+    pb.authStore.save(pb.authStore.token, record);
+  } catch (err) {
+    if (err instanceof ClientResponseError && err.status === 400) {
+      throw new Error("Invalid current password", { cause: err });
+    }
+    throw err;
+  }
 }
 
 // ---------------------------------------------------------------------

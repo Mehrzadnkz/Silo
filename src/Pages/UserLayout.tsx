@@ -16,12 +16,16 @@ import {
 } from "lucide-react";
 import { usePermissions } from "@/auth/hooks/usePermissions";
 import { useTranslation } from "react-i18next";
+import { useHeartbeat } from "@/hooks/useHeartbeat";
 import Sidebar, { type SidebarItem } from "@/components/Sidebar";
 
 export default function UserLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { hasAccess } = usePermissions();
   const { t } = useTranslation();
+
+  // Keeps the account marked as online while the tab is focused.
+  useHeartbeat();
 
   // Define the nested menu structure.
   const menuItems: SidebarItem[] = [

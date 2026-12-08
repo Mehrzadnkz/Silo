@@ -6,7 +6,8 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // PocketBase ships its own generated types/hooks; they are not app code.
+  globalIgnores(['dist', 'PocketBase', '.kombai']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

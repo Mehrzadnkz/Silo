@@ -8,34 +8,54 @@
 // heartbeat arrives, and a cron job marks them offline after 5 minutes
 // of silence. This makes "status" a reliable indicator of activity.
 // =====================================================================
-// src/hooks/useHeartbeat.ts
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useAuth } from "@/auth";
 import { sendHeartbeat } from "@/auth/services/auth.service";
 
+const HEARTBEAT_INTERVAL_MS = 60_000;
+
 export function useHeartbeat() {
   const { isAuthenticated } = useAuth();
-  const intervalRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      return;
-    }
+    if (!isAuthenticated) return;
 
-    if (intervalRef.current) return;
+    let intervalId: number | null = null;
 
-    const timeout = setTimeout(() => {
-      sendHeartbeat();
-      intervalRef.current = window.setInterval(sendHeartbeat, 60_000);
-    }, 5000);
+    const stop = () => {
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+
+    const beat = () => {
+      void sendHeartbeat();
+    };
+
+    const start = () => {
+      if (intervalId !== null) return;
+      beat();
+      intervalId = window.setInterval(beat, HEARTBEAT_INTERVAL_MS);
+    };
+
+    const isTabActive = () => document.visibilityState === "visible";
+
+    const sync = () => {
+      if (isTabActive()) start();
+      else stop();
+    };
+
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("focus", sync);
+    window.addEventListener("blur", sync);
 
     return () => {
-      clearTimeout(timeout);
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
+      stop();
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("blur", sync);
     };
   }, [isAuthenticated]);
 }

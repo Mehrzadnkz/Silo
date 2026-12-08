@@ -4,16 +4,9 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { pb } from "@/auth/lib/pocketbase";
+import TicketThread from "@/components/tickets/TicketThread";
+import type { Ticket } from "@/services/tickets.service";
 import { LifeBuoy, Plus, X, Edit, Eye } from "lucide-react";
-
-interface Ticket {
-  id: string;
-  subject: string;
-  message: string;
-  status: string;
-  priority: string;
-  created: string;
-}
 
 export default function SupportTickets() {
   const { t } = useTranslation();
@@ -241,22 +234,20 @@ export default function SupportTickets() {
       {/* View Modal */}
       {viewingTicket && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 dark:bg-neutral-900">
+          <div className="w-full max-w-lg rounded-2xl bg-white p-6 dark:bg-neutral-900">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold">{viewingTicket.subject}</h2>
               <button
                 onClick={() => setViewingTicket(null)}
+                aria-label={t("common.close")}
                 className="text-neutral-500"
               >
                 <X className="size-5" />
               </button>
             </div>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              {viewingTicket.message}
-            </p>
-            <p className="mt-4 text-xs text-neutral-400">
-              {new Date(viewingTicket.created).toLocaleString()}
-            </p>
+            <div className="max-h-[65dvh] overflow-y-auto pe-1">
+              <TicketThread ticket={viewingTicket} />
+            </div>
           </div>
         </div>
       )}

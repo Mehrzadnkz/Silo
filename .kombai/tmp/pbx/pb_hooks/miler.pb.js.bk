@@ -1,0 +1,42 @@
+// =====================================================================
+// mailer.pb.js
+// ---------------------------------------------------------------------
+// This hook intercepts outgoing emails before they are sent.
+// It replaces the default PocketBase confirmation link (which points
+// to /_/#/auth/...) with our custom frontend URL (/confirm-email-change).
+//
+// IMPORTANT: Restart PocketBase after changing this file.
+// =====================================================================
+onMailerSend((e) => {
+    try {
+      const message = e.message;
+      const html = message.html;
+      const text = message.text;
+  
+      // The default PocketBase link looks like:
+      // http://localhost:5173/_/#/auth/confirm-email-change/TOKEN
+      // We want to change it to:
+      // http://localhost:5173/confirm-email-change?token=TOKEN
+  
+      // Regex to find the token in the default URL.
+      // It looks for /_/#/auth/confirm-email-change/ followed by the token.
+      const regex = /\/_\/#\/auth\/confirm-email-change\/([A-Za-z0-9\-_.]+)/g;
+      
+      // The base URL of our frontend.
+      const frontendUrl = "http://localhost:5173";
+  
+      // Replace the HTML content
+      if (html) {
+        message.html = html.replace(regex, `${frontendUrl}/confirm-email-change?token=$1`);
+      }
+  
+      // Replace the plain text content (fallback for email clients that don't support HTML)
+      if (text) {
+        message.text = text.replace(regex, `${frontendUrl}/confirm-email-change?token=$1`);
+      }
+      console.log("Okay");
+      
+    } catch (err) {
+      console.log("[MAILER HOOK] Failed to modify email:", err);
+    }
+  });

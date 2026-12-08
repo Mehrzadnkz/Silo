@@ -2,11 +2,12 @@
 // =====================================================================
 // Dashboard.tsx
 // =====================================================================
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth";
 import { getFullProfile } from "@/auth/services/auth.service";
+import { listUserTickets } from "@/services/tickets.service";
 import { mapUser } from "@/auth/lib/mapUser";
 import { usePermissions } from "@/auth/hooks/usePermissions";
 import { pb } from "@/auth/lib/pocketbase";
@@ -27,7 +28,8 @@ export default function Dashboard() {
   const { hasAccess } = usePermissions();
 
   const [security, setSecurity] = useState<AuthUser | null>(null);
-  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [ticketActivities, setTicketActivities] = useState<ActivityItem[]>([]);
+  const [activityFailed, setActivityFailed] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const hasFetched = useRef(false);
 
@@ -38,8 +40,7 @@ export default function Dashboard() {
     // 1. Fetch user profile (including devices)
     getFullProfile()
       .then((raw) => {
-        const user = mapUser(raw);
-        setSecurity(user);
+        setSecurity(mapUser(raw));
       })
       .catch(() => {});
 
@@ -47,64 +48,38 @@ export default function Dashboard() {
     const userId = pb.authStore.record?.id;
     if (!userId) return;
 
-    pb.collection("tickets")
-      .getFullList({ filter: `user = "${userId}"`, sort: "-created", limit: 5 })
+    listUserTickets(userId)
       .then((tickets) => {
-        // Combine activities later when both requests complete
-        setActivities((prev) => {
-          // We'll handle combining in the render logic below.
-          return prev;
-        });
-
-        // Store tickets in state (simplified)
-        const ticketActivities: ActivityItem[] = tickets.map((t: any) => ({
-          type: "ticket",
-          title: t.subject,
-          date: t.created,
-        }));
-
-        // Update activities with tickets (we'll merge with logins in render)
-        setActivities((prev) => {
-          const loginActivities: ActivityItem[] = (security?.devices || []).map(
-            (d) => ({
-              type: "login",
-              title: `${d.os} · ${d.browser}`,
-              date: d.last_seen,
-            }),
-          );
-          return [...loginActivities, ...ticketActivities]
-            .sort(
-              (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-            )
-            .slice(0, 5);
-        });
+        setTicketActivities(
+          tickets.map((ticket) => ({
+            type: "ticket",
+            title: ticket.subject,
+            date: ticket.created,
+          })),
+        );
       })
-      .catch(() => {});
+      .catch(() => {
+        setActivityFailed(true);
+      });
   }, []);
 
-  const displayUser = security || user;
-  if (!displayUser) return null;
-
-  // Merge login and ticket activities (re-run when security updates)
-  useEffect(() => {
-    if (!security) return;
-    const loginActivities: ActivityItem[] = (security.devices || []).map(
-      (d) => ({
+  // Merge login and ticket activity, newest first.
+  const activities = useMemo<ActivityItem[]>(() => {
+    const loginActivities: ActivityItem[] = (security?.devices ?? []).map(
+      (device) => ({
         type: "login",
-        title: `${d.os} · ${d.browser}`,
-        date: d.last_seen,
+        title: `${device.os} · ${device.browser}`,
+        date: device.last_seen,
       }),
     );
 
-    setActivities((prev) => {
-      // Keep existing ticket activities and merge with new login activities
-      const existingTickets = prev.filter((a) => a.type === "ticket");
-      const merged = [...loginActivities, ...existingTickets].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-      );
-      return merged.slice(0, 5);
-    });
-  }, [security]);
+    return [...loginActivities, ...ticketActivities]
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .slice(0, 5);
+  }, [security, ticketActivities]);
+
+  const displayUser = security || user;
+  if (!displayUser) return null;
 
   const fullName = `${displayUser.first_name} ${displayUser.last_name}`.trim();
   const displayName =
@@ -112,7 +87,7 @@ export default function Dashboard() {
   const isAdmin = hasAccess("admin_panel", "read");
 
   const avatarUrl = displayUser.avatar
-    ? `http://127.0.0.1:8090/api/files/accounts/${displayUser.id}/${displayUser.avatar}`
+    ? `${pb.baseUrl}/api/files/accounts/${displayUser.id}/${displayUser.avatar}`
     : null;
 
   return (
@@ -192,6 +167,8 @@ export default function Dashboard() {
                   </span>
                 </li>
               ))
+            ) : activityFailed ? (
+              <p className="text-red-500">{t("dashboard.activityError")}</p>
             ) : (
               <p>{t("dashboard.noActivity")}</p>
             )}

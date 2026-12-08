@@ -1,12 +1,13 @@
 {
     "ignorePaths": [
-        "src/locales/fa.json",
-        "./vite.config.ts.bak",
+        "src/assets/locales/fa.json",
+        "vite.config.ts.bak",
         "**/generated/**",
         "**/*.min.js"
     ],
     "words": [
         "confirmemail",
+        "unban",
         "zzjwon"
     ]
 }

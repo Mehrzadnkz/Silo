@@ -10,9 +10,15 @@ export type ModulePermission = "read" | "write" | "delete";
 export type ModulePermissions = Record<string, ModulePermission[]>;
 
 // The permissions that can be assigned to a role or a specific user.
+// "rank" is a comparable seniority number stored on the role.
+// The backend rules use it to decide who may edit whom:
+// a staff member can only manage accounts and roles below their own rank.
+// "can_view_logs" gates the sensitive activity data (devices, IP history).
 export interface Permissions {
   full_access: boolean;
   is_founder: boolean;
+  can_view_logs: boolean;
+  rank: number;
   module_permissions: ModulePermissions;
 }
 
