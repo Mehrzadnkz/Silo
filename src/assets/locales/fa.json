@@ -114,7 +114,9 @@
     "activityTicket": "ایجاد تیکت پشتیبانی",
     "timeAgo2h": "۲ ساعت پیش",
     "timeAgo1d": "دیروز",
-    "timeAgo3d": "۳ روز پیش"
+    "timeAgo3d": "۳ روز پیش",
+    "emails": "ایمیل‌ها",
+    "socialMedia": "شبکه‌های اجتماعی"
   },
   "confirmEmail": {
     "title": "تایید تغییر ایمیل",
@@ -133,7 +135,8 @@
     "saving": "در حال ذخیره...",
     "cancel": "انصراف",
     "close": "بستن",
-    "retry": "تلاش دوباره"
+    "retry": "تلاش دوباره",
+    "loading": "لطفا صبر کنید"
   },
   "tickets": {
     "requester": "کاربر",
@@ -188,7 +191,43 @@
     "signingOut": "در حال خروج...",
     "sessionsError": "بارگذاری فهرست دستگاه‌ها انجام نشد.",
     "unknownLocation": "موقعیت نامشخص",
-    "retry": "تلاش دوباره"
+    "retry": "تلاش دوباره",
+    "addEmail": "افزودن ایمیل",
+    "editEmail": "ویرایش ایمیل",
+    "emailAddress": "آدرس ایمیل",
+    "emailPassword": "رمز ایمیل",
+    "provider": "سرویس‌دهنده",
+    "connectedAccounts": "اکانت‌های متصل",
+    "platform": "پلتفرم",
+    "username": "نام کاربری",
+    "notes": "یادداشت‌ها",
+    "optional": "اختیاری",
+    "confirmDelete": "آیا از حذف این مورد مطمئن هستید؟",
+    "noEmails": "هنوز ایمیلی اضافه نشده است.",
+    "ticketStatus": {
+      "open": "باز",
+      "inProgress": "در حال بررسی",
+      "closed": "بسته شده"
+    },
+    "ticketClosedMessage": "این تیکت بسته شده است. شما نمی‌توانید پیام جدیدی ارسال کنید.",
+    "typeMessage": "پیام خود را بنویسید...",
+    "send": "ارسال",
+    "addSocial": "افزودن شبکه اجتماعی",
+    "editSocial": "ویرایش شبکه اجتماعی",
+    "noSocial": "هنوز شبکه اجتماعی اضافه نشده است.",
+    "url": "لینک",
+    "activeSubscription": "اشتراک فعال",
+    "expiresOn": "تاریخ انقضا",
+    "month": "ماه",
+    "buyPlan": "خرید اشتراک",
+    "availableServers": "سرورهای موجود",
+    "online": "آنلاین",
+    "maintenance": "در حال تعمیر"
+  },
+  "notifications": {
+    "title": "اعلان‌ها",
+    "markAllRead": "علامت‌گذاری همه به عنوان خوانده‌شده",
+    "empty": "هنوز اعلانی وجود ندارد."
   },
   "admin": {
     "tickets": {

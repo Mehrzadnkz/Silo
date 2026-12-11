@@ -113,7 +113,9 @@
     "timeAgo3d": "3 days ago",
     "accountSettings": "Account Settings",
     "vpn": "VPN",
-    "support": "Support Tickets"
+    "support": "Support Tickets",
+    "emails": "Emails",
+    "socialMedia": "Social Media"
   },
   "confirmEmail": {
     "title": "Confirm Email Change",
@@ -132,7 +134,8 @@
     "saving": "Saving...",
     "cancel": "Cancel",
     "close": "Close",
-    "retry": "Try again"
+    "retry": "Try again",
+    "loading": "Please Wait"
   },
   "tickets": {
     "requester": "Requester",
@@ -187,7 +190,43 @@
     "signingOut": "Signing out...",
     "sessionsError": "The device list could not be loaded.",
     "unknownLocation": "Unknown location",
-    "retry": "Try again"
+    "retry": "Try again",
+    "addEmail": "Add Email",
+    "editEmail": "Edit Email",
+    "emailAddress": "Email Address",
+    "emailPassword": "Email Password",
+    "provider": "Provider",
+    "connectedAccounts": "Connected Accounts",
+    "platform": "Platform",
+    "username": "Username",
+    "notes": "Notes",
+    "optional": "Optional",
+    "confirmDelete": "Are you sure you want to delete this?",
+    "noEmails": "No emails added yet.",
+    "ticketStatus": {
+      "open": "Open",
+      "inProgress": "In Progress",
+      "closed": "Closed"
+    },
+    "ticketClosedMessage": "This ticket is closed. You cannot send new messages.",
+    "typeMessage": "Type your message...",
+    "send": "Send",
+    "activeSubscription": "Active Subscription",
+    "expiresOn": "Expires on",
+    "month": "month",
+    "buyPlan": "Buy Plan",
+    "availableServers": "Available Servers",
+    "online": "Online",
+    "maintenance": "Maintenance",
+    "addSocial": "Add Social Account",
+    "editSocial": "Edit Social Account",
+    "noSocial": "No social accounts added yet.",
+    "url": "URL"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "empty": "No notifications yet."
   },
   "admin": {
     "tickets": {

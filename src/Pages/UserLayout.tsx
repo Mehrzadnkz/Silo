@@ -13,6 +13,10 @@ import {
   CreditCard,
   Settings,
   Shield,
+  Mail,
+  Car,
+  Users,
+  Globe,
 } from "lucide-react";
 import { usePermissions } from "@/auth/hooks/usePermissions";
 import { useTranslation } from "react-i18next";
@@ -56,6 +60,14 @@ export default function UserLayout() {
       name: t("dashboard.subscription"),
       path: "/dashboard/subscription",
       icon: CreditCard,
+    },
+    { name: t("dashboard.emails"), path: "/dashboard/emails", icon: Mail },
+    { name: t("dashboard.vehicles"), path: "/dashboard/vehicles", icon: Car },
+    { name: t("dashboard.persons"), path: "/dashboard/persons", icon: Users },
+    {
+      name: t("dashboard.socialMedia"),
+      path: "/dashboard/social",
+      icon: Globe,
     },
 
     // Admin Panel link (only if the user has admin access)

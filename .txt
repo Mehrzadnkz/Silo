@@ -1,0 +1,16 @@
+for /r %i in (*.ts *.tsx) do (
+  echo. >> project.txt
+  echo // ============================================================ >> project.txt
+  echo // FILE: %i >> project.txt
+  echo // ============================================================ >> project.txt
+  type "%i" >> project.txt
+)
+
+
+for /r %i in (*.json) do (
+  echo. >> Language.txt
+  echo // ============================================================ >> Language.txt
+  echo // FILE: %i >> Language.txt
+  echo // ============================================================ >> Language.txt
+  type "%i" >> Language.txt
+)

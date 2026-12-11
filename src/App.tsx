@@ -41,6 +41,10 @@ import Subscription from "./Pages/User/Subscription";
 import Terms from "./Pages/Terms";
 import Privacy from "./Pages/Privacy";
 import NotFound from "./Pages/NotFound";
+import EmailManager from "./Pages/User/EmailManager";
+import SocialMedia from "./Pages/User/SocialMedia";
+import Persons from "./Pages/User/Persons";
+import Vehicles from "./Pages/User/Vehicles";
 
 export default function App() {
   return (
@@ -60,9 +64,14 @@ export default function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/dashboard/account" element={<AccountSettings />} />
             <Route path="/dashboard/security" element={<SecuritySettings />} />
+            <Route path="/dashboard/emails" element={<EmailManager />} />
             <Route path="/dashboard/support" element={<SupportTickets />} />
             <Route path="/dashboard/subscription" element={<Subscription />} />
             <Route path="/dashboard/vpn" element={<VPN />} />
+            <Route path="/dashboard/emails" element={<EmailManager />} />
+            <Route path="/dashboard/vehicles" element={<Vehicles />} />
+            <Route path="/dashboard/persons" element={<Persons />} />
+            <Route path="/dashboard/social" element={<SocialMedia />} />
           </Route>
 
           <Route path="/admin" element={<AdminLayout />}>

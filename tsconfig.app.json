@@ -32,6 +32,7 @@
   },
   "include": [
     "src",
-    "src/config/i18n.ts"
+    "src/config/i18n.ts",
+    "src/Pages/User/Vehicles/.tsx"
   ]
 }
